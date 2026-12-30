@@ -1,4 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Smart Parking</title><link rel="stylesheet" href="/css/app.css"></head>
-<body><nav><a href="/">Dashboard</a><a href="/spots">Spots</a><a href="/vehicles">Vehicles</a><a href="/parking">Parking</a><a href="/reservations">Reservations</a><a href="/history">History</a></nav><main><p class="success" th:if="${success}" th:text="${success}"></p><p class="error" th:if="${error}" th:text="${error}"></p><h1>Parking spots</h1><form method="post" action="/spots"><input name="code" placeholder="Spot code" required><input name="zone" placeholder="Zone" required><input name="hourlyRate" type="number" min="0.001" step="0.001" placeholder="Hourly rate (OMR)" required><button>Add spot</button></form><table><tr><th>Code</th><th>Zone</th><th>Rate (OMR/h)</th><th>Status</th><th>Plate</th></tr><tr th:each="s : ${spots}"><td th:text="${s.spot.code}"></td><td th:text="${s.spot.zone}"></td><td th:text="${s.spot.hourlyRate}"></td><td th:text="${s.status}"></td><td th:text="${s.plate}"></td></tr></table></main></body></html>
+<head th:replace="~{fragments/layout :: head('Parking Spots')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('spots')}"></aside>
+<main>
+    <header class="page-header"><div><p class="eyebrow">PARKING OPERATIONS</p><h1>Parking spots</h1><p>Manage spaces, zones and hourly rates.</p></div></header>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <section class="panel"><h2>Add parking spot</h2><form method="post" th:action="@{/spots}" class="form-grid"><label>Spot code<input name="code" required maxlength="16" placeholder="P21"></label><label>Zone<input name="zone" required maxlength="40" placeholder="Zone C"></label><label>Hourly rate (OMR)<input type="number" name="hourlyRate" required min="0.001" max="1000" step="0.001" placeholder="0.500"></label><button class="primary" type="submit">Add spot</button></form></section>
+    <section class="panel"><h2>All parking spots</h2><div class="table-wrap"><table><thead><tr><th>Code</th><th>Zone</th><th>Rate (OMR/hr)</th><th>Status</th><th>Vehicle</th></tr></thead><tbody><tr th:each="s : ${spots}"><td th:text="${s.spot.code}"></td><td th:text="${s.spot.zone}"></td><td th:text="${s.spot.hourlyRate}"></td><td><span class="badge" th:classappend="${#strings.toLowerCase(s.status)}" th:text="${s.status}"></span></td><td th:text="${s.plate.isEmpty() ? '—' : s.plate}"></td></tr><tr th:if="${#lists.isEmpty(spots)}"><td colspan="5" class="empty">No parking spots found.</td></tr></tbody></table></div></section>
+</main>
+</body>
+</html>
