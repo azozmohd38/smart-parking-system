@@ -1,4 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Smart Parking</title><link rel="stylesheet" href="/css/app.css"></head>
-<body><nav><a href="/">Dashboard</a><a href="/spots">Spots</a><a href="/vehicles">Vehicles</a><a href="/parking">Parking</a><a href="/reservations">Reservations</a><a href="/history">History</a></nav><main><p class="success" th:if="${success}" th:text="${success}"></p><p class="error" th:if="${error}" th:text="${error}"></p><h1>Parking history</h1><p>Today's revenue (OMR) <b th:text="${revenue}"></b></p><form method="get"><input name="q" th:value="${q}" placeholder="Plate number"><button>Search</button></form><table><tr><th>Vehicle</th><th>Spot</th><th>Entry</th><th>Exit</th><th>Fee (OMR)</th></tr><tr th:each="s : ${sessions}"><td th:text="${s.vehicle.plateNumber}"></td><td th:text="${s.spot.code}"></td><td th:text="${s.entryTime}"></td><td th:text="${s.exitTime}"></td><td th:text="${s.fee}"></td></tr></table></main></body></html>
+<head th:replace="~{fragments/layout :: head('Parking History')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('history')}"></aside>
+<main>
+    <header class="page-header"><div><p class="eyebrow">REPORTS / PARKING OPERATIONS</p><h1>Parking history</h1><p>Review vehicle entry and exit times and calculated fees.</p></div><div class="revenue"><span>Today's fees</span><strong th:text="${revenue + ' OMR'}"></strong></div></header>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <section class="panel"><div class="section-header"><h2>Session records</h2><form method="get" th:action="@{/history}" class="search"><input name="q" th:value="${q}" placeholder="Search plate number" aria-label="Search parking history"><button type="submit">Search</button><a th:href="@{/history}">Clear</a></form></div><div class="table-wrap"><table><thead><tr><th>Plate</th><th>Spot</th><th>Entry</th><th>Exit</th><th>Status</th><th>Fee (OMR)</th></tr></thead><tbody><tr th:each="s : ${sessions}"><td class="plate" th:text="${s.vehicle.plateNumber}"></td><td th:text="${s.spot.code}"></td><td th:text="${@parkingTime.format(s.entryTime)}"></td><td th:text="${@parkingTime.format(s.exitTime)}"></td><td><span class="badge" th:classappend="${s.active ? 'occupied' : 'available'}" th:text="${s.active ? 'PARKED' : 'COMPLETED'}"></span></td><td th:text="${s.fee == null ? '—' : s.fee}"></td></tr><tr th:if="${#lists.isEmpty(sessions)}"><td colspan="6" class="empty">No matching parking records.</td></tr></tbody></table></div></section>
+</main>
+</body>
+</html>
