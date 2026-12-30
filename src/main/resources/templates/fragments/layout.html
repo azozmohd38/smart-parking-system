@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' | Smart Parking'">Smart Parking</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<aside class="sidebar" th:fragment="sidebar(active)">
+    <a class="brand" th:href="@{/}"><span class="brand-mark">P</span><span>Smart Parking<small>MANAGEMENT SYSTEM</small></span></a>
+    <nav aria-label="Main navigation">
+        <a th:href="@{/}" th:classappend="${active == 'dashboard'} ? 'active' : ''">Dashboard</a>
+        <a th:href="@{/spots}" th:classappend="${active == 'spots'} ? 'active' : ''">Parking Spots</a>
+        <a th:href="@{/vehicles}" th:classappend="${active == 'vehicles'} ? 'active' : ''">Vehicles</a>
+        <a th:href="@{/reservations}" th:classappend="${active == 'reservations'} ? 'active' : ''">Reservations</a>
+        <a th:href="@{/parking}" th:classappend="${active == 'parking'} ? 'active' : ''">Entry &amp; Exit</a>
+        <a th:href="@{/history}" th:classappend="${active == 'history'} ? 'active' : ''">Parking History</a>
+    </nav>
+    <div class="side-footer"><span class="live-dot"></span> Local parking system<br><small>Muscat, Oman · OMR</small></div>
+</aside>
+<div th:fragment="messages">
+    <p class="notice success" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="notice error" role="alert" th:if="${error}" th:text="${error}"></p>
+</div>
+</body>
+</html>
