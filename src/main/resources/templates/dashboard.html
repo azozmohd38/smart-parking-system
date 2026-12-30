@@ -1,4 +1,36 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Smart Parking</title><link rel="stylesheet" href="/css/app.css"></head>
-<body><nav><a href="/">Dashboard</a><a href="/spots">Spots</a><a href="/vehicles">Vehicles</a><a href="/parking">Parking</a><a href="/reservations">Reservations</a><a href="/history">History</a></nav><main><p class="success" th:if="${success}" th:text="${success}"></p><p class="error" th:if="${error}" th:text="${error}"></p><h1>Parking dashboard</h1><section class="metrics"><article>Total <b th:text="${total}"></b></article><article>Available <b th:text="${available}"></b></article><article>Occupied <b th:text="${occupied}"></b></article><article>Reserved <b th:text="${reserved}"></b></article><article>Today's revenue (OMR) <b th:text="${revenue}"></b></article></section><h2>Spot status</h2><table><tr><th>Code</th><th>Zone</th><th>Rate (OMR/h)</th><th>Status</th><th>Plate</th></tr><tr th:each="s : ${spots}"><td th:text="${s.spot.code}"></td><td th:text="${s.spot.zone}"></td><td th:text="${s.spot.hourlyRate}"></td><td th:text="${s.status}"></td><td th:text="${s.plate}"></td></tr></table></main></body></html>
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('dashboard')}"></aside>
+<main>
+    <header class="page-header"><div><p class="eyebrow">OVERVIEW / PARKING OPERATIONS</p><h1>Parking dashboard</h1><p>Monitor availability, reservations and parking activity.</p></div><a class="button primary" th:href="@{/parking}">+ Check in vehicle</a></header>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <section class="stats" aria-label="Parking statistics">
+        <article class="stat"><span>Total spots</span><strong th:text="${total}">20</strong><small>All zones</small></article>
+        <article class="stat available"><span>Available</span><strong th:text="${available}">17</strong><small>Ready to park</small></article>
+        <article class="stat occupied"><span>Occupied</span><strong th:text="${occupied}">2</strong><small>Active sessions</small></article>
+        <article class="stat reserved"><span>Reserved</span><strong th:text="${reserved}">1</strong><small>Awaiting arrival</small></article>
+        <article class="stat"><span>Today's revenue</span><strong th:text="${revenue}">0.000</strong><small>OMR · Muscat time</small></article>
+    </section>
+    <section class="panel">
+        <div class="section-header"><div><h2>Live parking layout</h2><p>Choose an available spot to reserve or check in.</p></div><div class="legend"><span><i class="dot available"></i> Available</span><span><i class="dot occupied"></i> Occupied</span><span><i class="dot reserved"></i> Reserved</span></div></div>
+        <div class="lot">
+            <article class="spot" th:each="s : ${spots}" th:classappend="${#strings.toLowerCase(s.status)}">
+                <div class="spot-top"><strong th:text="${s.spot.code}">P01</strong><span th:text="${s.spot.zone}">Zone A</span></div>
+                <div class="parking-symbol" th:if="${s.available}">P</div>
+                <svg th:unless="${s.available}" class="car" viewBox="0 0 60 36" aria-hidden="true"><path fill="currentColor" d="M13 11 18 3h24l5 8 7 5v14H6V16z"/><path fill="#fff" opacity=".75" d="m20 7-5 9h30l-5-9z"/><path fill="currentColor" d="M10 27h9v8h-9zm31 0h9v8h-9z"/><rect x="10" y="20" width="8" height="4" rx="1" fill="white"/><rect x="42" y="20" width="8" height="4" rx="1" fill="white"/></svg>
+                <span class="spot-status" th:text="${s.status}">AVAILABLE</span>
+                <span class="spot-detail" th:text="${s.available ? s.spot.hourlyRate + ' OMR / h' : s.plate}">0.500 OMR / h</span>
+                <a th:if="${s.available}" class="spot-link" th:href="@{/reservations(spotId=${s.spot.id})}">Reserve</a>
+                <a th:if="${s.available}" class="spot-link" th:href="@{/parking(spotId=${s.spot.id})}">Check in</a>
+                <a th:if="${s.status == 'RESERVED'}" class="spot-link" th:href="@{/parking(spotId=${s.spot.id})}">Check in</a>
+                <a th:if="${s.status == 'OCCUPIED'}" class="spot-link" th:href="@{/parking}">View session</a>
+            </article>
+        </div>
+        <p class="muted" th:if="${#lists.isEmpty(spots)}">No parking spots yet. Add a spot to get started.</p>
+    </section>
+    <section class="panel"><div class="section-header"><h2>Vehicles currently parked</h2><a th:href="@{/parking}">Manage sessions →</a></div><div class="table-wrap"><table><thead><tr><th>Plate</th><th>Vehicle</th><th>Spot</th><th>Entry time</th></tr></thead><tbody><tr th:each="s : ${activeSessions}"><td class="plate" th:text="${s.vehicle.plateNumber}"></td><td th:text="${s.vehicle.vehicleModel}"></td><td th:text="${s.spot.code}"></td><td th:text="${@parkingTime.format(s.entryTime)}"></td></tr><tr th:if="${#lists.isEmpty(activeSessions)}"><td colspan="4" class="empty">No active sessions.</td></tr></tbody></table></div></section>
+</main>
+</body>
+</html>
