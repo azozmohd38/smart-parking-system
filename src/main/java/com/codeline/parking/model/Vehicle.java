@@ -9,7 +9,7 @@ public class Vehicle {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 24)
+    @Column(nullable = false, unique = true, length = 20)
     private String plateNumber;
 
     @Column(nullable = false, length = 100)
@@ -28,9 +28,9 @@ public class Vehicle {
 
     public Long getId() { return id; }
     public String getPlateNumber() { return plateNumber; }
-    public String getOwnerName() { return ownerName; }
-    public String getVehicleModel() { return vehicleModel; }
     public void setPlateNumber(String plateNumber) { this.plateNumber = plateNumber; }
+    public String getOwnerName() { return ownerName; }
     public void setOwnerName(String ownerName) { this.ownerName = ownerName; }
+    public String getVehicleModel() { return vehicleModel; }
     public void setVehicleModel(String vehicleModel) { this.vehicleModel = vehicleModel; }
 }
