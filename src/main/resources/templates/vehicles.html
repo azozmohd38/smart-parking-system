@@ -1,4 +1,13 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Smart Parking</title><link rel="stylesheet" href="/css/app.css"></head>
-<body><nav><a href="/">Dashboard</a><a href="/spots">Spots</a><a href="/vehicles">Vehicles</a><a href="/parking">Parking</a><a href="/reservations">Reservations</a><a href="/history">History</a></nav><main><p class="success" th:if="${success}" th:text="${success}"></p><p class="error" th:if="${error}" th:text="${error}"></p><h1>Vehicles</h1><form method="post" action="/vehicles"><input name="plateNumber" placeholder="Plate number" required><input name="ownerName" placeholder="Owner name" required><input name="vehicleModel" placeholder="Vehicle model" required><button>Register</button></form><form method="get"><input name="q" th:value="${q}" placeholder="Search"><button>Search</button></form><table><tr><th>Plate</th><th>Owner</th><th>Model</th></tr><tr th:each="v : ${vehicles}"><td th:text="${v.plateNumber}"></td><td th:text="${v.ownerName}"></td><td th:text="${v.vehicleModel}"></td></tr></table></main></body></html>
+<head th:replace="~{fragments/layout :: head('Vehicles')}"></head>
+<body>
+<aside th:replace="~{fragments/layout :: sidebar('vehicles')}"></aside>
+<main>
+    <header class="page-header"><div><p class="eyebrow">PARKING OPERATIONS</p><h1>Vehicles</h1><p>Register vehicles and find their owners by name or plate.</p></div></header>
+    <div th:replace="~{fragments/layout :: messages}"></div>
+    <section class="panel"><h2>Register vehicle</h2><form method="post" th:action="@{/vehicles}" class="form-grid"><label>Plate number<input name="plateNumber" required maxlength="20" placeholder="1234 AB"></label><label>Owner name<input name="ownerName" required maxlength="100" placeholder="Full name"></label><label>Vehicle model<input name="vehicleModel" required maxlength="80" placeholder="Toyota Camry"></label><button type="submit" class="primary">Register</button></form></section>
+    <section class="panel"><div class="section-header"><h2>Registered vehicles</h2><form method="get" th:action="@{/vehicles}" class="search"><input name="q" th:value="${q}" placeholder="Plate or owner" aria-label="Search vehicles"><button type="submit">Search</button><a th:href="@{/vehicles}">Clear</a></form></div><div class="table-wrap"><table><thead><tr><th>Plate number</th><th>Owner</th><th>Vehicle</th><th>Action</th></tr></thead><tbody><tr th:each="v : ${vehicles}"><td class="plate" th:text="${v.plateNumber}"></td><td th:text="${v.ownerName}"></td><td th:text="${v.vehicleModel}"></td><td><a th:href="@{/parking(vehicleId=${v.id})}">Check in</a></td></tr><tr th:if="${#lists.isEmpty(vehicles)}"><td colspan="4" class="empty">No vehicles found.</td></tr></tbody></table></div></section>
+</main>
+</body>
+</html>
