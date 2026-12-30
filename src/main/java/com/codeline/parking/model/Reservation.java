@@ -19,28 +19,39 @@ public class Reservation {
     private ParkingSpot spot;
 
     @Column(nullable = false)
-    private Instant startTime;
+    private Instant createdAt;
 
     @Column(nullable = false)
-    private Instant endTime;
+    private Instant expiresAt;
 
-    @Column(nullable = false)
-    private boolean cancelled;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private ReservationStatus status;
 
     public Reservation() { }
 
-    public Reservation(Vehicle vehicle, ParkingSpot spot, Instant startTime, Instant endTime) {
+    public Reservation(Vehicle vehicle, ParkingSpot spot, Instant createdAt, Instant expiresAt) {
         this.vehicle = vehicle;
         this.spot = spot;
-        this.startTime = startTime;
-        this.endTime = endTime;
+        this.createdAt = createdAt;
+        this.expiresAt = expiresAt;
+        this.status = ReservationStatus.RESERVED;
     }
 
     public Long getId() { return id; }
     public Vehicle getVehicle() { return vehicle; }
     public ParkingSpot getSpot() { return spot; }
-    public Instant getStartTime() { return startTime; }
-    public Instant getEndTime() { return endTime; }
-    public boolean isCancelled() { return cancelled; }
-    public void cancel() { this.cancelled = true; }
+    public Instant getCreatedAt() { return createdAt; }
+    public Instant getExpiresAt() { return expiresAt; }
+    public ReservationStatus getStatus() { return status; }
+    public void setStatus(ReservationStatus status) { this.status = status; }
+    public boolean isActive(Instant now) {
+        return status == ReservationStatus.RESERVED && expiresAt.isAfter(now);
+    }
+    public String displayStatus(Instant now) {
+        if (status == ReservationStatus.RESERVED && !expiresAt.isAfter(now)) {
+            return "EXPIRED";
+        }
+        return status.name();
+    }
 }
